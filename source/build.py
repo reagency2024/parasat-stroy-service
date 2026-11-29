@@ -13,7 +13,7 @@ PHONE_RAW = '+77773522200'
 EMAIL = 'info@parasat-stroy.kz'
 ADDRESS = 'Алматы, ул. Абая, 52в, БЦ Bayzak, офис 737'
 MAP_Q = 'Алматы, проспект Абая, 52В'
-HOURS = '08:00–20:00'
+HOURS = 'Пн–Сб 08:00–20:00'
 WA = 'https://wa.me/77773522200'
 BRAND = 'PARASAT Stroy Service'
 SV = {s['slug']: s for s in SERVICES}
@@ -116,7 +116,7 @@ ORG = {'@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness',
        'image': SITE + '/assets/img/cafe-after.jpg', 'telephone': PHONE_RAW, 'email': EMAIL, 'priceRange': '₸₸',
        'address': {'@type': 'PostalAddress', 'streetAddress': 'ул. Абая, 52в, БЦ Bayzak, офис 737', 'addressLocality': 'Алматы', 'addressCountry': 'KZ'},
        'areaServed': [{'@type': 'City', 'name': 'Алматы'}, {'@type': 'AdministrativeArea', 'name': 'Алматинская область'}],
-       'openingHours': 'Mo-Su 08:00-20:00'}
+       'openingHours': 'Mo-Sa 08:00-20:00'}
 
 def faq_schema(qas):
     return {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qas]}
