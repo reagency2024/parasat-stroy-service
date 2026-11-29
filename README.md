@@ -5,7 +5,7 @@
 - `source/` — генератор сайта на Python: тексты (`content_*.py`), ключи (`keywords.py`), сборка `python3 build.py`, проверка вхождений `python3 audit.py`.
 
 ## Шрифты
-Основной текст набран Jost (файл `site/assets/fonts/Jost-Regular.ttf`, начертания 500/600 подгружаются из Google Fonts), заголовки UNCAGE SemiBold (`Uncage-*.woff2`, бесплатный для коммерческого использования, автор Vladimir Klenov). В Jost и UNCAGE нет знака ₸, его берёт запасной шрифт Onest.
+Основной текст набран Jost (файл `site/assets/fonts/Jost-Regular.ttf`, начертания 500/600 подгружаются из Google Fonts), заголовки Bounded в насыщенности 500 (`Bounded-Variable.woff2`, вариативный, лицензия SIL OFL 1.1 в `Bounded-OFL.txt`, бесплатен для коммерческого использования).
 
 ## Что заменить перед запуском
 1. Контакты уже реальные: Алматы, ул. Абая, 52в, БЦ Bayzak, офис 737; +7 777 352 2200 (он же WhatsApp); info@parasat-stroy.kz; Пн–Сб 08:00–20:00. Меняются в начале `source/build.py` (PHONE, WA, EMAIL, ADDRESS, HOURS) и в `site/assets/js/main.js` (WA). Домен SITE проверьте перед запуском.
