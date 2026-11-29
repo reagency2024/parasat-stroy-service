@@ -1,0 +1,235 @@
+<!--
+  Калькулятор стоимости ремонта коммерческих помещений — PARASAT Stroy Service
+  Автономный блок: разметка + стили + логика в одном фрагменте.
+
+  КАК ВСТАВИТЬ: скопируйте всё от <link> до </script> в нужное место страницы.
+  Стили изолированы классом .psc и не задевают остальной сайт.
+
+  ЧТО НАСТРОИТЬ (в блоке <script> ниже, раздел «НАСТРОЙКИ»):
+    WA     — номер WhatsApp без «+»
+    RATE   — ставка работ, ₸ за м² [мин, макс] по виду ремонта
+    OBJ    — коэффициент по типу помещения
+    MAT    — множитель «работа + материалы»
+    OPT    — инженерия и опции, ₸ за м²; «Работы ночью» = +15%
+    WEEKS  — срок в неделях для 150 м², дальше масштабируется по площади
+  Телефон в кнопке «Позвонить» — в ссылке tel: в разметке.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Jost:wght@400;500;600&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+.psc{
+  --white:#ffffff;
+  --paper:#f5f7fa;
+  --ink:#0b1a2b;
+  --ink-2:#3c4a5c;
+  --ink-3:#5b6879;
+  --green:#0e355a;
+  --green-2:#17497a;
+  --green-3:#1f5c94;
+  --green-ink:#d6e1ee;
+  --green-ink-2:#a9bfd8;
+  --gold:#ba8b46;
+  --gold-2:#87622d;
+  --gold-3:#6f5024;
+  --gold-lt:#d4ad6e;
+  --gold-soft:#f2e9da;
+  --line:#dfe5ec;
+  --line-2:#c8d2de;
+  --r:6px;
+  --r-lg:14px;
+  --shadow:0 1px 2px rgba(14,53,90,.06),0 8px 24px -8px rgba(14,53,90,.14);
+  --shadow-lg:0 2px 4px rgba(14,53,90,.06),0 24px 48px -16px rgba(14,53,90,.24);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-io:cubic-bezier(.65,0,.35,1);
+  --f-display:"Uncage","Onest",system-ui,sans-serif;
+  --f-text:"Jost","Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:light;
+
+  font-family:var(--f-text);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+.psc *,.psc *::before,.psc *::after{box-sizing:border-box}
+.psc fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
+.psc legend{padding:0}
+.psc a{color:inherit}
+.psc button,.psc input{font:inherit}
+.psc dl,.psc dd,.psc p{margin:0}
+.psc svg{flex:none}
+.psc .btn{--bg:var(--green);--fg:#fff;display:inline-flex;align-items:center;gap:.6em;min-height:48px;padding:0 22px;border-radius:var(--r);border:1px solid var(--bg);background:var(--bg);color:var(--fg);font:500 15.5px/1 var(--f-text);text-decoration:none;cursor:pointer;transition:background-color .2s var(--ease-out),border-color .2s var(--ease-out),color .2s var(--ease-out),transform .16s var(--ease-out),box-shadow .2s var(--ease-out);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.psc .btn:hover{--bg:var(--green-2);color:#fff;box-shadow:0 6px 18px -8px rgba(14,53,90,.5)}
+.psc .btn:active{transform:scale(.97)}
+.psc .btn svg{width:18px;height:18px;transition:transform .2s var(--ease-out)}
+.psc .btn:hover svg{transform:translateX(3px)}
+.psc .btn--gold{--bg:var(--gold-2);color:#fff}
+.psc .btn--gold:hover{--bg:var(--gold-3)}
+.psc .btn--ghost{--bg:transparent;--fg:var(--green);border-color:var(--line-2)}
+.psc .btn--ghost:hover{--bg:transparent;color:var(--green);border-color:var(--green);box-shadow:none}
+.psc .btn--light{--bg:#fff;--fg:var(--green)}
+.psc .btn--light:hover{--bg:var(--gold-soft);color:var(--green)}
+.psc .btn--line-light{--bg:transparent;--fg:#fff;border-color:rgba(255,255,255,.35)}
+.psc .btn--line-light:hover{--bg:rgba(255,255,255,.08);border-color:#fff;color:#fff;box-shadow:none}
+.psc .btn[disabled]{opacity:.5;pointer-events:none}
+.psc .calc{display:grid;grid-template-columns:1.25fr .75fr;gap:0;background:#fff;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-lg);color:var(--ink)}
+.psc .calc__form{padding:clamp(22px,3.4vw,44px)}
+.psc .calc__group{border:0;margin:0 0 28px;padding:0;min-width:0}
+.psc .calc__legend{font:500 12.5px/1 var(--f-mono);color:var(--ink-3);margin-bottom:12px;padding:0;display:flex;justify-content:space-between;width:100%}
+.psc .seg{display:flex;flex-wrap:wrap;gap:8px}
+.psc .seg label{position:relative}
+.psc .seg input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.psc .seg span{display:inline-flex;align-items:center;min-height:42px;padding:0 15px;border:1px solid var(--line-2);border-radius:var(--r);font-size:15px;font-weight:500;color:var(--ink-2);transition:all .18s var(--ease-out);background:#fff}
+.psc .seg input:hover+span{border-color:var(--green);color:var(--green)}
+.psc .seg input:checked+span{background:var(--green);border-color:var(--green);color:#fff}
+.psc .seg input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.psc .area{display:grid;grid-template-columns:1fr 130px;gap:18px;align-items:center}
+.psc .area__out{display:flex;align-items:baseline;gap:6px;border:1px solid var(--line-2);border-radius:var(--r);padding:8px 12px}
+.psc .area__out input{width:100%;border:0;font:600 1.4rem/1 var(--f-display);color:var(--green);background:none;padding:0;letter-spacing:-.02em;-moz-appearance:textfield}
+.psc .area__out input::-webkit-outer-spin-button,.psc .area__out input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.psc .area__out input:focus{outline:none}
+.psc .area__out:focus-within{border-color:var(--green);box-shadow:0 0 0 3px var(--gold-soft)}
+.psc .area__out span{font:500 13px/1 var(--f-mono);color:var(--ink-3)}
+.psc .tape{position:relative;padding-top:6px}
+.psc .tape input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:0;cursor:pointer;position:relative;z-index:2}
+.psc .tape input[type=range]::-webkit-slider-runnable-track{height:34px;background:transparent}
+.psc .tape input[type=range]::-moz-range-track{height:34px;background:transparent}
+.psc .tape input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:34px;border-radius:4px;background:var(--green);border:2px solid #fff;box-shadow:0 2px 8px rgba(14,53,90,.4);transition:transform .15s var(--ease-out)}
+.psc .tape input[type=range]::-moz-range-thumb{width:18px;height:30px;border-radius:4px;background:var(--green);border:2px solid #fff;box-shadow:0 2px 8px rgba(14,53,90,.4)}
+.psc .tape input[type=range]:active::-webkit-slider-thumb{transform:scaleY(.9)}
+.psc .tape__fill{position:absolute;left:0;top:0;bottom:0;width:var(--fill,20%);background:rgba(14,53,90,.12);border-right:1px solid rgba(14,53,90,.4)}
+.psc .tape__scale{display:flex;justify-content:space-between;font:500 11px/1 var(--f-mono);color:var(--ink-3);margin-top:6px}
+.psc .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.psc .check{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;font-size:15px;transition:border-color .18s var(--ease-out),background .18s var(--ease-out)}
+.psc .check:hover{border-color:var(--green)}
+.psc .check input{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1.5px solid var(--line-2);border-radius:4px;margin:0;flex:none;display:grid;place-items:center;transition:all .15s var(--ease-out);cursor:pointer}
+.psc .check input::after{content:"";width:10px;height:6px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .15s var(--ease-out)}
+.psc .check input:checked{background:var(--green);border-color:var(--green)}
+.psc .check input:checked::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+.psc .check:has(input:checked){background:color-mix(in srgb,var(--green) 5%,#fff);border-color:color-mix(in srgb,var(--green) 40%,#fff)}
+.psc .check em{margin-left:auto;font:500 12px/1 var(--f-mono);color:var(--ink-3);font-style:normal;white-space:nowrap}
+.psc .stepper{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:var(--r)}
+.psc .stepper button{width:42px;height:42px;border:0;background:none;font-size:20px;color:var(--green);cursor:pointer;border-radius:var(--r)}
+.psc .stepper button:hover{background:var(--paper)}
+.psc .stepper output{min-width:34px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.psc .calc__row2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.psc .calc__result{background:var(--green);color:var(--green-ink);padding:clamp(22px,3.4vw,44px);display:flex;flex-direction:column;position:relative}
+.psc .calc__result::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:repeating-linear-gradient(90deg,var(--gold) 0 1px,transparent 1px 10px) top/100% 6px no-repeat,repeating-linear-gradient(90deg,var(--gold) 0 1px,transparent 1px 50px) top/100% 12px no-repeat;opacity:.8}
+.psc .calc__label{font:500 12.5px/1 var(--f-mono);color:var(--green-ink-2);margin:18px 0 10px}
+.psc .calc__total{font:600 clamp(1.8rem,3vw,2.6rem)/1.05 var(--f-display);color:#fff;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.psc .calc__range{font-size:14.5px;color:var(--green-ink-2);margin-top:8px}
+.psc .calc__meta{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0;padding:18px 0;border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14)}
+.psc .calc__meta dt{font:500 11.5px/1.2 var(--f-mono);color:var(--green-ink-2);margin-bottom:6px}
+.psc .calc__meta dd{margin:0;font:600 1.1rem/1.2 var(--f-display);color:#fff;font-variant-numeric:tabular-nums}
+.psc .bars{display:grid;gap:10px;margin-bottom:26px}
+.psc .bar{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13.5px}
+.psc .bar i{grid-column:1/-1;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+.psc .bar i::after{content:"";position:absolute;inset:0;width:var(--w,0%);background:var(--gold);border-radius:2px;transition:width .5s var(--ease-out)}
+.psc .bar b{font-weight:500;color:#fff;font-variant-numeric:tabular-nums}
+.psc .calc__note{font-size:12.5px;color:var(--green-ink-2);margin:14px 0 0;line-height:1.45}
+.psc .calc__actions{display:grid;gap:10px;margin-top:auto}
+.psc .calc__actions .btn{justify-content:center;width:100%}
+.psc .flash{animation:flash .5s var(--ease-out)}
+@keyframes flash{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media (max-width:860px){.psc .hero__top,.psc .page-head__grid,.psc .section__head,.psc .split,.psc .case,.psc .cta,.psc .calc{grid-template-columns:1fr}
+.psc .areas{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.psc .header__cta .btn{display:none}
+.psc .calc__row2,.psc .checks,.psc .form__row,.psc .facts{grid-template-columns:1fr}
+.psc .area{grid-template-columns:1fr}
+.psc .posts,.psc .related,.psc .areas{grid-template-columns:1fr}
+.psc .hero__actions .btn,.psc .page-head__actions .btn{flex:1;justify-content:center}}
+@media (prefers-reduced-motion: reduce){.psc *{transition:none!important;animation:none!important}}
+</style>
+
+<div class="psc">
+<div class="calc" data-calc>
+<form class="calc__form" onsubmit="return false" aria-label="Калькулятор стоимости ремонта коммерческого помещения">
+<fieldset class="calc__group"><legend class="calc__legend">Тип помещения</legend>
+<div class="seg"><label><input type="radio" name="obj" value="office" checked><span>Офис</span></label><label><input type="radio" name="obj" value="cafe"><span>Кафе, ресторан</span></label><label><input type="radio" name="obj" value="shop"><span>Магазин, бутик</span></label><label><input type="radio" name="obj" value="salon"><span>Салон, клиника</span></label><label><input type="radio" name="obj" value="warehouse"><span>Склад, производство</span></label></div></fieldset>
+<div class="calc__row2">
+<fieldset class="calc__group"><legend class="calc__legend">Вид ремонта</legend><div class="seg"><label><input type="radio" name="type" value="cosmetic"><span>Косметический</span></label><label><input type="radio" name="type" value="capital"><span>Капитальный</span></label><label><input type="radio" name="type" value="turnkey" checked><span>Под ключ</span></label><label><input type="radio" name="type" value="premium"><span>Премиум</span></label><label><input type="radio" name="type" value="whitebox"><span>White box</span></label></div></fieldset>
+<fieldset class="calc__group"><legend class="calc__legend">Материалы</legend><div class="seg"><label><input type="radio" name="mat" value="work" checked><span>Только работа</span></label><label><input type="radio" name="mat" value="mat"><span>Работа + материалы</span></label></div></fieldset>
+</div>
+<fieldset class="calc__group"><legend class="calc__legend"><span>Площадь, м²</span><span>протяните ленту</span></legend>
+<div class="area"><div class="tape"><div class="tape__blade" aria-hidden="true"><div class="tape__fill"></div></div>
+<input id="c-area" type="range" min="20" max="1000" step="5" value="150" aria-label="Площадь в квадратных метрах">
+<div class="tape__scale" aria-hidden="true"><span>20</span><span>250</span><span>500</span><span>750</span><span>1000</span></div></div>
+<label class="area__out"><input id="c-area-num" type="number" min="20" max="10000" value="150" inputmode="numeric" aria-label="Площадь, точное значение"><span>м²</span></label></div></fieldset>
+<fieldset class="calc__group"><legend class="calc__legend">Санузлы</legend>
+<div class="stepper"><button type="button" data-step="-1" aria-label="Меньше санузлов">−</button><output id="c-baths" value="1">1</output><button type="button" data-step="1" aria-label="Больше санузлов">+</button></div></fieldset>
+<fieldset class="calc__group" style="margin:0"><legend class="calc__legend">Инженерия и опции</legend><div class="checks"><label class="check"><input type="checkbox" name="opt" value="demo">Демонтаж<em>4 500 ₸/м²</em></label><label class="check"><input type="checkbox" name="opt" value="elec" checked>Электрика и свет<em>9 000 ₸/м²</em></label><label class="check"><input type="checkbox" name="opt" value="vent">Вентиляция<em>8 000 ₸/м²</em></label><label class="check"><input type="checkbox" name="opt" value="cond" checked>Кондиционирование<em>6 500 ₸/м²</em></label><label class="check"><input type="checkbox" name="opt" value="scs">СКС и слаботочка<em>4 000 ₸/м²</em></label><label class="check"><input type="checkbox" name="opt" value="fire">Пожарная сигнализация<em>2 500 ₸/м²</em></label><label class="check"><input type="checkbox" name="opt" value="project">Дизайн-проект<em>6 000 ₸/м²</em></label><label class="check"><input type="checkbox" name="opt" value="night">Работы ночью<em>+15%</em></label></div></fieldset>
+</form>
+<div class="calc__result" aria-live="polite">
+<div class="calc__label">Ориентировочная стоимость</div>
+<div class="calc__total" data-out="total">—</div>
+<div class="calc__range" data-out="range"></div>
+<dl class="calc__meta"><div><dt>Цена за м²</dt><dd data-out="m2">—</dd></div><div><dt>Срок работ</dt><dd data-out="weeks">—</dd></div></dl>
+<div class="bars"><div class="bar" data-bar="work"><span>Работы</span><b>—</b><i></i></div><div class="bar" data-bar="mat"><span>Материалы</span><b>—</b><i></i></div><div class="bar" data-bar="opt"><span>Инженерия и опции</span><b>—</b><i></i></div></div>
+<div class="calc__actions"><a class="btn btn--gold" data-wa href="https://wa.me/77773522200" target="_blank" rel="noopener">Получить точную смету <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<a class="btn btn--line-light" href="tel:+77773522200"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg> Позвонить</a></div>
+<p class="calc__note">Расчёт ориентировочный и не является офертой. Точная смета — после бесплатного замера.</p>
+</div></div>
+</div>
+
+<script>
+(function(){
+  var d=document;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ===== НАСТРОЙКИ ===== */
+  var WA='77773522200'; // номер WhatsApp без "+"
+  var calc=d.querySelector('.psc [data-calc]');
+  if(calc){
+    // Ориентировочные ставки за работы, ₸ за м² (ЗАМЕНИТЕ на реальный прайс)
+    var RATE={cosmetic:[18000,32000],capital:[45000,70000],turnkey:[40000,75000],premium:[90000,150000],whitebox:[30000,45000]};
+    var OBJ={office:1,cafe:1.25,shop:.95,salon:1.2,warehouse:.6};
+    var OBJN={office:'офис',cafe:'кафе / ресторан',shop:'магазин',salon:'салон / клиника',warehouse:'склад / производство'};
+    var MAT={work:1,mat:1.85};
+    var OPT={demo:4500,elec:9000,vent:8000,cond:6500,scs:4000,fire:2500,project:6000};
+    var WEEKS={cosmetic:[2,4],capital:[8,12],turnkey:[6,10],premium:[10,16],whitebox:[4,6]};
+    var area=calc.querySelector('#c-area'), areaNum=calc.querySelector('#c-area-num'), tape=calc.querySelector('.tape');
+    var baths=calc.querySelector('#c-baths');
+    var fmt=new Intl.NumberFormat('ru-RU');
+    function money(n){return fmt.format(Math.round(n/1000)*1000)+' ₸'}
+    function val(name){var el=calc.querySelector('input[name='+name+']:checked');return el?el.value:null}
+    function compute(){
+      var a=Math.max(20,Math.min(10000,+areaNum.value||0));
+      var type=val('type'), obj=val('obj'), mat=val('mat');
+      var r=RATE[type], k=OBJ[obj]*MAT[mat];
+      var lo=r[0]*a*k, hi=r[1]*a*k;
+      var nb=+baths.value;
+      var parts={work:(lo+hi)/2/MAT[mat],mat:(lo+hi)/2-(lo+hi)/2/MAT[mat],opt:0};
+      var night=false;
+      calc.querySelectorAll('input[name=opt]:checked').forEach(function(c){
+        if(c.value==='night'){night=true;return}
+        var add=OPT[c.value]*a*(obj==='warehouse'&&c.value!=='fire'?.7:1);
+        lo+=add*.9; hi+=add*1.1; parts.opt+=add;
+      });
+      if(type!=='cosmetic' && type!=='whitebox'){lo+=nb*250000;hi+=nb*450000;parts.opt+=nb*350000}
+      if(night){var nw=parts.work*.15;lo*=1.15;hi*=1.15;parts.work+=nw;parts.mat*=1.15;parts.opt*=1.15}
+      var w=WEEKS[type], scale=Math.max(1,Math.pow(a/150,.45));
+      var wk=[Math.max(1,Math.round(w[0]*scale)),Math.round(w[1]*scale)];
+      var mid=(lo+hi)/2;
+      calc.querySelector('[data-out=total]').textContent=money(mid);
+      calc.querySelector('[data-out=range]').textContent='от '+money(lo)+' до '+money(hi);
+      calc.querySelector('[data-out=m2]').textContent=money(mid/a);
+      calc.querySelector('[data-out=weeks]').textContent=wk[0]+'–'+wk[1]+' нед.';
+      var sum=parts.work+parts.mat+parts.opt||1;
+      [['work',parts.work],['mat',parts.mat],['opt',parts.opt]].forEach(function(p){
+        var bar=calc.querySelector('[data-bar='+p[0]+']'); if(!bar) return;
+        bar.querySelector('i').style.setProperty('--w',(p[1]/sum*100).toFixed(1)+'%');
+        bar.querySelector('b').textContent=money(p[1]);
+      });
+      var t=calc.querySelector('[data-out=total]'); if(!reduce){t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}
+      var label=calc.querySelector('input[name=type]:checked').parentNode.textContent.trim();
+      var msg='Здравствуйте! Рассчитал ремонт на сайте: '+OBJN[obj]+', '+label.toLowerCase()+', '+a+' м², санузлов: '+nb+(night?', работы ночью':'')+'. Ориентировочно '+money(mid)+'. Хочу точную смету.';
+      calc.querySelectorAll('[data-wa]').forEach(function(l){l.href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg)});
+      var hid=d.querySelector('#calc-summary'); if(hid) hid.value=msg;
+    }
+    function syncTape(v){var min=+area.min,max=+area.max;tape.style.setProperty('--fill',((Math.min(max,v)-min)/(max-min)*100)+'%');calc.querySelector('.tape__fill').style.width=((Math.min(max,v)-min)/(max-min)*100)+'%'}
+    area.addEventListener('input',function(){areaNum.value=area.value;syncTape(area.value);compute()});
+    areaNum.addEventListener('input',function(){var v=+areaNum.value||0;area.value=Math.min(+area.max,Math.max(+area.min,v));syncTape(v);compute()});
+    calc.querySelectorAll('[data-step]').forEach(function(b){b.addEventListener('click',function(){var v=Math.max(0,Math.min(5,+baths.value+ +b.dataset.step));baths.value=v;baths.textContent=v;compute()})});
+    calc.addEventListener('change',compute);
+    syncTape(area.value); compute();
+  }
+
+
+})();
+</script>
