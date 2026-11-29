@@ -553,3 +553,25 @@ h1{font-weight:700}
 .ba__replay:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media (max-width:600px){.ba__replay span{display:none}.ba__replay{padding:0 11px}.ba__tl{left:12px;top:12px}.ba__replay{left:12px;bottom:12px}}
 .ba.ba--video{aspect-ratio:16/9}
+
+/* ---- polish: UNCAGE is an all-caps face, so it gets open tracking and tight leading ---- */
+h1,h2,h3,h4{letter-spacing:.005em;line-height:1.04}
+h1{letter-spacing:0;line-height:1.02;font-size:clamp(2rem,4.1vw,3.5rem)}
+h3{letter-spacing:.015em;line-height:1.2}
+.prose h2{line-height:1.12;margin-top:2em;margin-bottom:.6em}
+.prose h3{margin-bottom:.5em}
+.calc__total,.tier__price{letter-spacing:0}
+/* ---- polish: page head hands over to content without a dead band ---- */
+.page-head{padding-bottom:clamp(28px,4vw,48px)}
+.page-head+section,.page-head+.section,.page-head+.section--tight{padding-top:clamp(24px,3.5vw,48px)}
+.page-head+section .split--center{align-items:start}
+.page-head .lead{margin-bottom:24px}
+/* ---- polish: steadier rhythm between section heading and content ---- */
+.section__head{margin-bottom:clamp(28px,4vw,48px)}
+.map__frame{position:relative;aspect-ratio:4/3;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow)}
+.map__frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.map .drawing__cap{margin-top:12px}
+.map .drawing__cap a{font:500 13px/1 var(--f-text);text-decoration:none}
+.page-head__grid>div:empty{display:none}
+.topbar a:hover,.section--green a:not(.btn):hover,.footer a:hover,.calc__result a:not(.btn):hover,.tier--main a:not(.btn):hover{color:var(--gold-lt)}
+@media (max-width:760px){.page-head{padding-bottom:20px}.page-head+section,.page-head+.section,.page-head+.section--tight{padding-top:16px}.page-head .lead:last-child{margin-bottom:0}}

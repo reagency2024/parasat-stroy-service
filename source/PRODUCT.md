@@ -24,7 +24,7 @@ Turnkey renovation with a transparent estimate up front (calculator) and documen
 
 ## Brand Commitments
 
-- Name: PARASAT Stroy Service. Logo: uploads (deep green #05403A-ish P mark with gold/bronze frame, uppercase geometric sans wordmark).
+- Name: PARASAT Stroy Service. Logo: uploads (navy #0E355A P mark with gold frame (logo v2, 2026-11-29), uppercase geometric sans wordmark).
 - Language: Russian. Background: white (user-pinned).
 - References for structure only: Renovast WordPress theme homepages.
 

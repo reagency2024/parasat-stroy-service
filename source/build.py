@@ -8,12 +8,13 @@ from content_pages import FAQ, STEPS, PROS, DISTRICTS, REVIEWS, JOBS, BLOG
 
 OUT = os.path.join(os.path.dirname(__file__), 'site')
 SITE = 'https://parasat-stroy.kz'          # ЗАМЕНИТЕ на реальный домен
-PHONE = '+7 (700) 000-00-00'                 # ЗАМЕНИТЕ
-PHONE_RAW = '+77000000000'
-EMAIL = 'info@parasat-stroy.kz'              # ЗАМЕНИТЕ
-ADDRESS = 'г. Алматы'                        # ЗАМЕНИТЕ на точный адрес офиса
-HOURS = 'Пн–Сб 9:00–19:00'
-WA = 'https://wa.me/77000000000'
+PHONE = '+7 777 352 2200'
+PHONE_RAW = '+77773522200'
+EMAIL = 'info@parasat-stroy.kz'
+ADDRESS = 'Алматы, ул. Абая, 52в, БЦ Bayzak, офис 737'
+MAP_Q = 'Алматы, проспект Абая, 52В'
+HOURS = '08:00–20:00'
+WA = 'https://wa.me/77773522200'
 BRAND = 'PARASAT Stroy Service'
 SV = {s['slug']: s for s in SERVICES}
 PAGES = {}   # slug -> dict(title, text) for SEO audit
@@ -113,9 +114,9 @@ def crumbs(items):
 
 ORG = {'@context': 'https://schema.org', '@type': 'HomeAndConstructionBusiness', 'name': BRAND, 'url': SITE, 'logo': SITE + '/assets/img/logo.png',
        'image': SITE + '/assets/img/cafe-after.jpg', 'telephone': PHONE_RAW, 'email': EMAIL, 'priceRange': '₸₸',
-       'address': {'@type': 'PostalAddress', 'addressLocality': 'Алматы', 'addressCountry': 'KZ'},
+       'address': {'@type': 'PostalAddress', 'streetAddress': 'ул. Абая, 52в, БЦ Bayzak, офис 737', 'addressLocality': 'Алматы', 'addressCountry': 'KZ'},
        'areaServed': [{'@type': 'City', 'name': 'Алматы'}, {'@type': 'AdministrativeArea', 'name': 'Алматинская область'}],
-       'openingHours': 'Mo-Sa 09:00-19:00'}
+       'openingHours': 'Mo-Su 08:00-20:00'}
 
 def faq_schema(qas):
     return {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qas]}
@@ -494,12 +495,14 @@ def build_rest():
            'О компании', 'Строительно-ремонтная компания из Алматы, которая работает только с бизнесом.', about)
 
     # kontakty
+    from urllib.parse import quote
+    mq = quote(MAP_Q)
     kont = f'''<section class="section--tight"><div class="wrap split"><div>
-<ul class="contacts-list" style="font-size:1.1rem"><li>{icon('phone')}<a href="tel:{PHONE_RAW}">{PHONE}</a></li><li>{icon('wa')}<a href="{WA}" target="_blank" rel="noopener">WhatsApp</a></li><li>{icon('mail')}<a href="mailto:{EMAIL}">{EMAIL}</a></li><li>{icon('pin')}<span>{ADDRESS}</span></li><li>{icon('clock')}<span>{HOURS}</span></li></ul>
-<p style="margin-top:20px"><span class="placeholder-note">Замените телефон, e-mail и адрес на реальные</span></p>
+<ul class="contacts-list" style="font-size:1.1rem"><li>{icon('pin')}<span>{ADDRESS}</span></li><li>{icon('phone')}<a href="tel:{PHONE_RAW}">{PHONE}</a></li><li>{icon('wa')}<a href="{WA}" target="_blank" rel="noopener">WhatsApp</a></li><li>{icon('mail')}<a href="mailto:{EMAIL}">{EMAIL}</a></li><li>{icon('clock')}<span>{HOURS}</span></li></ul>
 <div class="prose" style="margin-top:32px"><h2>Как с нами связаться</h2><p>Ремонт офиса, телефон Алматы: звоните или пишите. Ремонт помещений WhatsApp удобен, чтобы сразу прислать план и фото. Вызвать замерщика в офис можно на любой рабочий день. Бесплатный замер помещения и выезд замерщика в Алматы — без обязательств.</p>
-<p>Адрес PARASAT Stroy Service и офис для встреч уточняйте у менеджера. Парасат строй сервис (parasat stroy service, parasat Алматы) работает по всему городу и области.</p></div></div>
-<figure class="drawing" style="margin:0">{drawing('map')}<figcaption class="drawing__cap"><span>Зона выезда</span><span>Алматы и область</span></figcaption></figure></div></section>''' + lead_form()
+<p>Офис PARASAT Stroy Service — в бизнес-центре Bayzak на улице Абая, 52в, офис 737. Встречи в офисе — по предварительной договорённости. Парасат строй сервис (parasat stroy service, parasat Алматы) работает по всему городу и области.</p></div></div>
+<figure class="map" style="margin:0"><div class="map__frame"><iframe src="https://yandex.kz/map-widget/v1/?mode=search&amp;text={mq}&amp;z=17" title="Офис PARASAT Stroy Service на карте: {ADDRESS}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+<figcaption class="drawing__cap"><span>БЦ Bayzak, офис 737</span><a class="link-arrow" href="https://yandex.kz/maps/?mode=search&amp;text={mq}" target="_blank" rel="noopener">Открыть в Яндекс Картах {icon('arrow')}</a></figcaption></figure></div></section>''' + lead_form()
     simple('kontakty', 'Контакты', 'Контакты PARASAT Stroy Service — телефон, WhatsApp, Алматы', 'Контакты PARASAT Stroy Service: телефон, WhatsApp, e-mail. Бесплатный выезд замерщика на коммерческий объект.',
            'Контакты', 'Позвоните, напишите в WhatsApp или оставьте заявку — замерщик приедет бесплатно.', kont, [ORG], actions=False)
 

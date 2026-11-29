@@ -4,7 +4,7 @@
   var d=document, root=d.documentElement;
   root.classList.add('js');
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var WA='77000000000'; // ЗАМЕНИТЕ: номер WhatsApp компании без "+"
+  var WA='77773522200'; // номер WhatsApp компании без "+"
 
   /* header shadow on scroll */
   var header=d.querySelector('.header');
